@@ -1,5 +1,5 @@
 // Client channel: the team view the browser renders, and the POST /api/bot endpoints.
-import { groupSwarmView } from './group-swarm-view.js'
+import { groupSwarmView, isGroupSwarmRunning } from './group-swarm-view.js'
 import { randomUUID } from 'node:crypto'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { PUBLISH_ISSUE } from './issue-report.js'
@@ -1032,12 +1032,21 @@ export function install(rt) {
           } finally {
             rt.goalUserStopped?.(String(body.roomId ?? ''))
           }
-        case 'stop-room-work':
-          try {
-            return ok(await rt.stopRoomWork(String(body.roomId ?? '')))
-          } finally {
-            rt.goalUserStopped?.(String(body.roomId ?? ''))
+        case 'stop-room-work': {
+          const roomId = String(body.roomId ?? '')
+          const batchId = body.swarmBatchId
+          if (batchId !== undefined && (typeof batchId !== 'string' || batchId === '')) return fail('Invalid swarm batch', 'bot/refused')
+          let accepted = batchId === undefined
+          const shouldStop = batchId === undefined ? undefined : (room) => {
+            accepted = isGroupSwarmRunning(ctx.get?.('swarmRemote')?.getRegistry?.(), room, batchId)
+            return accepted
           }
+          try {
+            return ok(await rt.stopRoomWork(roomId, { shouldStop }))
+          } finally {
+            if (accepted) rt.goalUserStopped?.(roomId)
+          }
+        }
         case 'goal-draft': {
           await rt.load()
           const result = await rt.goalDraft(String(body.roomId ?? ''), body.text)

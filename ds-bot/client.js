@@ -3350,7 +3350,7 @@ var init_zh = __esm({
       "Settings changed elsewhere. Discard your changes and try again.": "设置已在别处更改。请放弃当前修改后重试。",
       "Swarm": "蜂群",
       "Swarm progress": "蜂群进度",
-      "{done} of {total} finished": "已完成 {done}/{total} 项",
+      "{done} of {total} finished": "已结束 {done}/{total} 项",
       "Hide finished": "隐藏已结束任务",
       "No active workers": "没有进行中的任务",
       "Could not refresh swarm status": "无法刷新蜂群状态",
@@ -3465,7 +3465,7 @@ var init_zh_tw = __esm({
       Revoke: "撤銷",
       "Swarm": "蜂群",
       "Swarm progress": "蜂群進度",
-      "{done} of {total} finished": "已完成 {done}/{total} 項",
+      "{done} of {total} finished": "已結束 {done}/{total} 項",
       "Hide finished": "隱藏已結束的任務",
       "No active workers": "沒有進行中的任務",
       "Could not refresh swarm status": "無法重新整理蜂群狀態",
@@ -3490,6 +3490,18 @@ var JA, HOST_ERRORS_JA, DSH_JA;
 var init_ja = __esm({
   "src/client/locales/ja.js"() {
     JA = {
+      "Swarm": "スウォーム",
+      "Swarm progress": "スウォームの進捗",
+      "{done} of {total} finished": "{total} 件中 {done} 件が終了",
+      "Hide finished": "終了したタスクを非表示",
+      "No active workers": "進行中のタスクはありません",
+      "Could not refresh swarm status": "スウォームの状態を更新できませんでした",
+      "Enable dsh-agent-swarm to see batches here.": "dsh-agent-swarm を有効にすると、ここにバッチが表示されます。",
+      "Send /swarm in this group to start a batch.": "このグループで /swarm を送信してバッチを開始します。",
+      "Stop group work": "グループの作業を停止",
+      "Queued": "待機中",
+      "Starting": "起動中",
+      "Retrying": "再試行中",
       "Enter while running": "実行中の Enter",
       "Queue": "キュー",
       "Steer": "割り込み",
@@ -7380,6 +7392,18 @@ var KO, HOST_ERRORS_KO, DSH_KO;
 var init_ko = __esm({
   "src/client/locales/ko.js"() {
     KO = {
+      "Swarm": "스웜",
+      "Swarm progress": "스웜 진행률",
+      "{done} of {total} finished": "{total}개 중 {done}개 종료",
+      "Hide finished": "종료된 작업 숨기기",
+      "No active workers": "진행 중인 작업이 없습니다",
+      "Could not refresh swarm status": "스웜 상태를 새로 고칠 수 없습니다",
+      "Enable dsh-agent-swarm to see batches here.": "dsh-agent-swarm을 활성화하면 여기에 배치가 표시됩니다.",
+      "Send /swarm in this group to start a batch.": "이 그룹에서 /swarm을 보내 배치를 시작하세요.",
+      "Stop group work": "그룹 작업 중지",
+      "Queued": "대기 중",
+      "Starting": "시작 중",
+      "Retrying": "다시 시도 중",
       "Enter while running": "실행 중 Enter",
       "Queue": "대기열",
       "Steer": "즉시 개입",
@@ -11315,6 +11339,18 @@ var ES, HOST_ERRORS_ES, DSH_ES;
 var init_es = __esm({
   "src/client/locales/es.js"() {
     ES = {
+      "Swarm": "Enjambre",
+      "Swarm progress": "Progreso del enjambre",
+      "{done} of {total} finished": "{done} de {total} finalizadas",
+      "Hide finished": "Ocultar tareas finalizadas",
+      "No active workers": "No hay tareas activas",
+      "Could not refresh swarm status": "No se pudo actualizar el estado del enjambre",
+      "Enable dsh-agent-swarm to see batches here.": "Activa dsh-agent-swarm para ver los lotes aquí.",
+      "Send /swarm in this group to start a batch.": "Envía /swarm en este grupo para iniciar un lote.",
+      "Stop group work": "Detener el trabajo del grupo",
+      "Queued": "En cola",
+      "Starting": "Iniciando",
+      "Retrying": "Reintentando",
       "Enter while running": "Enter al ejecutar",
       "Queue": "En cola",
       "Steer": "Intervenir",
@@ -15250,6 +15286,18 @@ var FR, HOST_ERRORS_FR, DSH_FR;
 var init_fr = __esm({
   "src/client/locales/fr.js"() {
     FR = {
+      "Swarm": "Essaim",
+      "Swarm progress": "Progression de l’essaim",
+      "{done} of {total} finished": "{done} sur {total} terminées",
+      "Hide finished": "Masquer les tâches terminées",
+      "No active workers": "Aucune tâche active",
+      "Could not refresh swarm status": "Impossible d’actualiser l’état de l’essaim",
+      "Enable dsh-agent-swarm to see batches here.": "Activez dsh-agent-swarm pour afficher les lots ici.",
+      "Send /swarm in this group to start a batch.": "Envoyez /swarm dans ce groupe pour lancer un lot.",
+      "Stop group work": "Arrêter le travail du groupe",
+      "Queued": "En attente",
+      "Starting": "Démarrage",
+      "Retrying": "Nouvelle tentative",
       "Enter while running": "Entrée en cours d’exécution",
       "Queue": "File d’attente",
       "Steer": "Intervenir",
@@ -19140,6 +19188,18 @@ var DE, HOST_ERRORS_DE, DSH_DE;
 var init_de = __esm({
   "src/client/locales/de.js"() {
     DE = {
+      "Swarm": "Schwarm",
+      "Swarm progress": "Schwarmfortschritt",
+      "{done} of {total} finished": "{done} von {total} beendet",
+      "Hide finished": "Beendete Aufgaben ausblenden",
+      "No active workers": "Keine aktiven Aufgaben",
+      "Could not refresh swarm status": "Schwarmstatus konnte nicht aktualisiert werden",
+      "Enable dsh-agent-swarm to see batches here.": "Aktiviere dsh-agent-swarm, um Durchläufe hier zu sehen.",
+      "Send /swarm in this group to start a batch.": "Sende /swarm in dieser Gruppe, um einen Durchlauf zu starten.",
+      "Stop group work": "Gruppenarbeit stoppen",
+      "Queued": "In der Warteschlange",
+      "Starting": "Wird gestartet",
+      "Retrying": "Erneuter Versuch",
       "Enter while running": "Enter während der Ausführung",
       "Queue": "Warteschlange",
       "Steer": "Eingreifen",
@@ -31951,7 +32011,7 @@ function teamActions({ call: call2, after, partFor, roster, ui, live, cards, hel
     computerUserActive: (idleSeconds) => call2("computer-user-active", { idleSeconds }),
     stopMemberWork: (roomId, botId) => after(call2("stop-member-work", { roomId, botId })),
     roomSwarm: (roomId) => call2("room-swarm", { roomId }),
-    stopRoomWork: (roomId) => after(call2("stop-room-work", { roomId })),
+    stopRoomWork: (roomId, swarmBatchId) => after(call2("stop-room-work", { roomId, ...swarmBatchId === void 0 ? {} : { swarmBatchId } })),
     goalDraft: (roomId, text) => after(call2("goal-draft", { roomId, text })),
     goalControl: (roomId, goalId, action, stopWork) => after(call2("goal-control", { roomId, goalId, action, ...stopWork ? { stopWork: true } : {} })),
     // The group task board: the user's note is kept on the task and posted to the
@@ -79635,20 +79695,28 @@ function GroupSwarm({ room: room2, roster, actions }) {
       clearTimeout(timer2);
     };
   }, [open, room2.id, actions]);
-  const stopGroup = async () => {
+  const stopGroup = async (batchId) => {
     setStopping(true);
     try {
-      await actions.stopRoomWork(room2.id);
+      if (await actions.stopRoomWork(room2.id, batchId) === false) {
+        setSnapshot((current2) => current2 && { ...current2, batches: current2.batches.filter((batch) => batch.id !== batchId) });
+      }
     } catch (reason) {
       actions.reportError(reason, "stop");
     } finally {
       setStopping(false);
     }
   };
-  const active = !error && snapshot?.batches.some((batch) => batch.status === "running");
+  const active = !error && snapshot?.batches.find((batch) => batch.status === "running");
   return (0, import_react96.createElement)(
     "details",
-    { className: "bt-swarm-panel", onToggle: (event) => setOpen(event.currentTarget.open) },
+    { className: "bt-swarm-panel", onToggle: (event) => {
+      if (!event.currentTarget.open) {
+        setSnapshot(null);
+        setError(false);
+      }
+      setOpen(event.currentTarget.open);
+    } },
     (0, import_react96.createElement)("summary", { className: "bt-section-title" }, t("Swarm")),
     !open ? null : (0, import_react96.createElement)(
       "div",
@@ -79658,7 +79726,7 @@ function GroupSwarm({ room: room2, roster, actions }) {
         type: "button",
         className: "bt-soft bt-soft-sm",
         disabled: stopping,
-        onClick: () => void stopGroup()
+        onClick: () => void stopGroup(active.id)
       }, t("Stop group work")) : null,
       snapshot?.batches.map((batch) => (0, import_react96.createElement)(SwarmBatch, { key: batch.id, batch, roster }))
     )

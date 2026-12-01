@@ -3298,7 +3298,7 @@ const HOST_ZH = {
   'Settings changed elsewhere. Discard your changes and try again.': '设置已在别处更改。请放弃当前修改后重试。',
   'Swarm': '蜂群',
   'Swarm progress': '蜂群进度',
-  '{done} of {total} finished': '已完成 {done}/{total} 项',
+  '{done} of {total} finished': '已结束 {done}/{total} 项',
   'Hide finished': '隐藏已结束任务',
   'No active workers': '没有进行中的任务',
   'Could not refresh swarm status': '无法刷新蜂群状态',

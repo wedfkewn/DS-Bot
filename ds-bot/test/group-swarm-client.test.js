@@ -18,25 +18,27 @@ test('the swarm panel reads only its opened group and stops work in that group',
   const root = createRoot(host)
   const read = []
   const stopped = []
+  let pendingRefresh
   const actions = {
     roomSwarm(id) {
       read.push(id)
+      if (id === 'alpha' && read.length === 2) return new Promise(resolve => { pendingRefresh = resolve })
       return { available: true, batches: [{
         id, title: `Batch ${id}`, owner: 'admin', status: 'running',
         workers: [{ index: 1, label: 'Read docs', phase: 'completed' }, { index: 2, label: 'Summarize tests', phase: 'running' }],
       }] }
     },
-    stopRoomWork(id) { stopped.push(id) },
+    stopRoomWork(id, batchId) { stopped.push([id, batchId]) },
   }
   const mount = id => act(async () => root.render(h(GroupSwarm, { key: id, room: { id }, roster: { byId: { admin: { name: 'Chief' } } }, actions })))
-  const open = () => act(async () => {
-    host.querySelector('details').open = true
+  const toggle = open => act(async () => {
+    host.querySelector('details').open = open
     await new Promise(resolve => setTimeout(resolve, 0))
   })
   try {
     await mount('alpha')
     assert.deepEqual(read, [])
-    await open()
+    await toggle(true)
     assert.deepEqual(read, ['alpha'])
     assert.equal(host.querySelector('progress').value, 1)
     assert.match(host.textContent, /Batch alpha.*Chief/)
@@ -44,11 +46,16 @@ test('the swarm panel reads only its opened group and stops work in that group',
     await act(async () => button('Hide finished').click())
     assert.doesNotMatch(host.textContent, /Read docs/)
     await act(async () => button('Stop group work').click())
-    assert.deepEqual(stopped, ['alpha'])
+    assert.deepEqual(stopped, [['alpha', 'alpha']])
+    await toggle(false)
+    await toggle(true)
+    assert.equal(button('Stop group work'), undefined, 'do not offer stop before fresh data returns')
+    assert.doesNotMatch(host.textContent, /Batch alpha/)
+    await act(async () => pendingRefresh({ available: true, batches: [] }))
     await mount('beta')
     assert.doesNotMatch(host.textContent, /Batch alpha/)
-    await open()
-    assert.deepEqual(read, ['alpha', 'beta'])
+    await toggle(true)
+    assert.deepEqual(read, ['alpha', 'alpha', 'beta'])
   } finally {
     await act(async () => root.unmount())
     dom.window.close()

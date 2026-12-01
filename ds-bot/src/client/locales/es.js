@@ -1,6 +1,18 @@
 // Spanish (es) localization for DS Bot client and DSH settings namespaces.
 
 export const ES = {
+  'Swarm': 'Enjambre',
+  'Swarm progress': 'Progreso del enjambre',
+  '{done} of {total} finished': '{done} de {total} finalizadas',
+  'Hide finished': 'Ocultar tareas finalizadas',
+  'No active workers': 'No hay tareas activas',
+  'Could not refresh swarm status': 'No se pudo actualizar el estado del enjambre',
+  'Enable dsh-agent-swarm to see batches here.': 'Activa dsh-agent-swarm para ver los lotes aquí.',
+  'Send /swarm in this group to start a batch.': 'Envía /swarm en este grupo para iniciar un lote.',
+  'Stop group work': 'Detener el trabajo del grupo',
+  'Queued': 'En cola',
+  'Starting': 'Iniciando',
+  'Retrying': 'Reintentando',
   'Enter while running': 'Enter al ejecutar',
   'Queue': 'En cola',
   'Steer': 'Intervenir',

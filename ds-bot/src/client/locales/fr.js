@@ -1,6 +1,18 @@
 // French (fr) localization for DS Bot client and DSH settings namespaces.
 
 export const FR = {
+  'Swarm': 'Essaim',
+  'Swarm progress': 'Progression de l’essaim',
+  '{done} of {total} finished': '{done} sur {total} terminées',
+  'Hide finished': 'Masquer les tâches terminées',
+  'No active workers': 'Aucune tâche active',
+  'Could not refresh swarm status': 'Impossible d’actualiser l’état de l’essaim',
+  'Enable dsh-agent-swarm to see batches here.': 'Activez dsh-agent-swarm pour afficher les lots ici.',
+  'Send /swarm in this group to start a batch.': 'Envoyez /swarm dans ce groupe pour lancer un lot.',
+  'Stop group work': 'Arrêter le travail du groupe',
+  'Queued': 'En attente',
+  'Starting': 'Démarrage',
+  'Retrying': 'Nouvelle tentative',
   'Enter while running': 'Entrée en cours d’exécution',
   'Queue': 'File d’attente',
   'Steer': 'Intervenir',

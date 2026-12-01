@@ -4012,10 +4012,10 @@ export function install(rt) {
   }
   rt.stopOtherRoomWork = stopOtherRoomWork
 
-  async function stopRoomWork(roomId) {
+  async function stopRoomWork(roomId, { shouldStop } = {}) {
     await rt.load()
     const room = rt.roomOf(roomId)
-    if (room === undefined) return false
+    if (room === undefined || (shouldStop !== undefined && !shouldStop(room))) return false
     const failures = []
     const attempt = async (work) => {
       try {

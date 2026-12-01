@@ -78,7 +78,7 @@ const DICT_OVERRIDES = {
   Revoke: '撤銷',
   'Swarm': '蜂群',
   'Swarm progress': '蜂群進度',
-  '{done} of {total} finished': '已完成 {done}/{total} 項',
+  '{done} of {total} finished': '已結束 {done}/{total} 項',
   'Hide finished': '隱藏已結束的任務',
   'No active workers': '沒有進行中的任務',
   'Could not refresh swarm status': '無法重新整理蜂群狀態',

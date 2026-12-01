@@ -52,14 +52,26 @@ export function GroupSwarm({ room, roster, actions }) {
     void refresh()
     return () => { closed = true; clearTimeout(timer) }
   }, [open, room.id, actions])
-  const stopGroup = async () => {
+  const stopGroup = async (batchId) => {
     setStopping(true)
-    try { await actions.stopRoomWork(room.id) }
-    catch (reason) { actions.reportError(reason, 'stop') }
-    finally { setStopping(false) }
+    try {
+      if (await actions.stopRoomWork(room.id, batchId) === false) {
+        setSnapshot(current => current && { ...current, batches: current.batches.filter(batch => batch.id !== batchId) })
+      }
+    } catch (reason) {
+      actions.reportError(reason, 'stop')
+    } finally {
+      setStopping(false)
+    }
   }
-  const active = !error && snapshot?.batches.some(batch => batch.status === 'running')
-  return h('details', { className: 'bt-swarm-panel', onToggle: event => setOpen(event.currentTarget.open) },
+  const active = !error && snapshot?.batches.find(batch => batch.status === 'running')
+  return h('details', { className: 'bt-swarm-panel', onToggle: (event) => {
+    if (!event.currentTarget.open) {
+      setSnapshot(null)
+      setError(false)
+    }
+    setOpen(event.currentTarget.open)
+  } },
     h('summary', { className: 'bt-section-title' }, t('Swarm')),
     !open ? null : h('div', { className: 'bt-swarm-content' },
       error ? h('p', { className: 'bt-note', role: 'status' }, t('Could not refresh swarm status'))
@@ -67,7 +79,7 @@ export function GroupSwarm({ room, roster, actions }) {
           : !snapshot.available ? h('p', { className: 'bt-note' }, t('Enable dsh-agent-swarm to see batches here.'))
             : snapshot.batches.length === 0 ? h('p', { className: 'bt-note' }, t('Send /swarm in this group to start a batch.')) : null,
       active && !roster.readOnly ? h('button', {
-        type: 'button', className: 'bt-soft bt-soft-sm', disabled: stopping, onClick: () => void stopGroup(),
+        type: 'button', className: 'bt-soft bt-soft-sm', disabled: stopping, onClick: () => void stopGroup(active.id),
       }, t('Stop group work')) : null,
       snapshot?.batches.map(batch => h(SwarmBatch, { key: batch.id, batch, roster }))))
 }

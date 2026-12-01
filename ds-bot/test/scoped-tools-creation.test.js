@@ -1394,3 +1394,29 @@ test('real DSH ToolsService + ReactLoopAgent contract: mail_* unmount/restore wi
   rt.reapplyToolMasks()
   assert.equal(schemaReads, 0, 'fast path must not read ctx.tools.schemas when no connector is off')
 })
+
+test('a stale or foreign swarm stop does not interrupt group work or park its goal', async (t) => {
+  const team = structuredClone(TEAM)
+  team.rooms.r1.sessions = { a: 'group-chief' }
+  const batches = new Map([
+    ['old', { sessionId: 'group-chief', status: 'completed' }],
+    ['foreign', { sessionId: 'other-group', status: 'running' }],
+    ['current', { sessionId: 'group-chief', status: 'running' }],
+  ])
+  const host = start(team, { swarmRemote: { getRegistry: () => ({ getBatch: id => batches.get(id) }) } })
+  t.after(host.stop)
+  await host.call('state', {})
+  const stopped = []
+  const parked = []
+  rt.roomActive = () => true
+  rt.stopRoomRound = (id) => { stopped.push(id); return true }
+  rt.goalUserStopped = id => parked.push(id)
+  for (const swarmBatchId of ['old', 'foreign', 'missing']) {
+    assert.equal((await host.call('stop-room-work', { roomId: 'r1', swarmBatchId })).value, false)
+  }
+  assert.deepEqual(stopped, [])
+  assert.deepEqual(parked, [])
+  assert.equal((await host.call('stop-room-work', { roomId: 'r1', swarmBatchId: 'current' })).value, true)
+  assert.deepEqual(stopped, ['r1'])
+  assert.ok(parked.includes('r1'))
+})

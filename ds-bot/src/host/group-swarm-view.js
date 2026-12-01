@@ -2,6 +2,12 @@ const phases = new Set(['pending', 'starting', 'running', 'retrying', 'completed
 const batchStates = new Set(['running', 'completed', 'failed', 'aborted'])
 const label = (value, max) => typeof value === 'string' ? value.slice(0, max) : ''
 
+export function isGroupSwarmRunning(registry, room, batchId) {
+  const batch = registry?.getBatch?.(batchId)
+  return batch?.status === 'running' && typeof batch.sessionId === 'string' && batch.sessionId !== ''
+    && room.members.some(member => room.sessions?.[member] === batch.sessionId)
+}
+
 export function groupSwarmView(registry, room) {
   if (typeof registry?.visibleBatches !== 'function') return { available: false, batches: [] }
   const batches = []
