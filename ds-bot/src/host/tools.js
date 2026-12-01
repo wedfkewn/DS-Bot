@@ -1968,9 +1968,17 @@ export function install(rt) {
     }
     return hidden
   }
+  const canRunGroupSwarm = (id) => {
+    const owner = rt.groupOwners.get(id)
+    if (owner === undefined) return false
+    const room = rt.roomOf(owner.roomId)
+    return room !== undefined && room.members.includes(owner.botId) && rt.isAdminOf(room, owner.botId)
+  }
+
   const hiddenSessionTools = (id) => {
     const hidden = hiddenTeamToolsFor(id)
     if (!rt.isBotSession(id)) return hidden
+    if (!canRunGroupSwarm(id)) hidden.add('agent_swarm')
     for (const name of rt.hiddenBuiltinTools(id)) hidden.add(name)
     const s = scopeOf(id)
     if (s.isTask && !s.preserveTaskPrefix) {
@@ -2607,20 +2615,20 @@ export function install(rt) {
     rt.notifyLocalAgentToolsChanged?.()
   })
   ctx.tools.guard((exec) => {
-    if (!rt.isBotSession(exec.agent?.id)) return undefined
-    if (exec.name === BLOCKING_QUESTION_TOOL) return `Bots cannot use ${BLOCKING_QUESTION_TOOL}. Ask with ask_user in your own chat, or ask in your reply.`
-    const botId = rt.selfOf(exec.agent?.id)
-    if (exec.name === 'agent_swarm') {
-      const room = rt.roomOf(rt.groupOwners.get(exec.agent?.id)?.roomId)
-      if (!botId || room === undefined || !rt.isAdminOf(room, botId)) {
-        return 'Only the group admin can start an agent swarm, from its group session.'
-      }
-      const count = exec.arguments?.items?.length
-      if (!Array.isArray(exec.arguments?.items) || count < 2 || count > 8) {
+    const id = exec.agent?.session?.id ?? exec.agent?.id
+    if (exec.name === 'agent_swarm' && rt.isTeamSession(id)) {
+      if (!canRunGroupSwarm(id)) return 'Only the group admin can start an agent swarm, from its group session.'
+      const { items, context } = exec.arguments ?? {}
+      if (!Array.isArray(items) || items.length < 2 || items.length > 8) {
         return 'Use 2 to 8 independent items per group swarm batch.'
       }
-      if (exec.arguments?.context === 'fork') return 'Group swarms cannot fork conversation history. Pass only the input needed for each item.'
+      if (typeof context === 'string' && context.trim() === 'fork') {
+        return 'Group swarms cannot fork conversation history. Pass only the input needed for each item.'
+      }
     }
+    if (!rt.isBotSession(id)) return undefined
+    if (exec.name === BLOCKING_QUESTION_TOOL) return `Bots cannot use ${BLOCKING_QUESTION_TOOL}. Ask with ask_user in your own chat, or ask in your reply.`
+    const botId = rt.selfOf(id)
     if (botId && rt.isPluginToolBlockedForBot?.(botId, exec.name)) {
       return `Tool "${exec.name}" is disabled for this Bot by the current plugin configuration.`
     }
