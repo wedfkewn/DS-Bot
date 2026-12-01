@@ -2610,6 +2610,17 @@ export function install(rt) {
     if (!rt.isBotSession(exec.agent?.id)) return undefined
     if (exec.name === BLOCKING_QUESTION_TOOL) return `Bots cannot use ${BLOCKING_QUESTION_TOOL}. Ask with ask_user in your own chat, or ask in your reply.`
     const botId = rt.selfOf(exec.agent?.id)
+    if (exec.name === 'agent_swarm') {
+      const room = rt.roomOf(rt.groupOwners.get(exec.agent?.id)?.roomId)
+      if (!botId || room === undefined || !rt.isAdminOf(room, botId)) {
+        return 'Only the group admin can start an agent swarm, from its group session.'
+      }
+      const count = exec.arguments?.items?.length
+      if (!Array.isArray(exec.arguments?.items) || count < 2 || count > 8) {
+        return 'Use 2 to 8 independent items per group swarm batch.'
+      }
+      if (exec.arguments?.context === 'fork') return 'Group swarms cannot fork conversation history. Pass only the input needed for each item.'
+    }
     if (botId && rt.isPluginToolBlockedForBot?.(botId, exec.name)) {
       return `Tool "${exec.name}" is disabled for this Bot by the current plugin configuration.`
     }

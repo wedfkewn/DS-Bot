@@ -196,6 +196,7 @@ const adminNote = room => [
   'You are this group\'s admin.',
   room.mode === 'admin' ? 'Plain messages come to you first: answer them, or assign tasks to members with delegate_work.' : '',
   'When the user asks, change the group with update_group.',
+  'When the user explicitly requests a swarm (including a message beginning with /swarm), use agent_swarm only if available: send one batch of 2 to 8 independent, same-shaped read-only tasks, with a template containing {{item}}. Use fresh context, pass only necessary inputs, and report successes and failures per item. If unavailable, tell the user that the optional dsh-agent-swarm plugin is required; only use delegate_work if the user asks for named Bots instead.',
   'When the user wants this group to reach a goal, set it with group_goal: align with the user first (goal-grill skill), then start it.',
 ].filter(Boolean).join(' ')
 

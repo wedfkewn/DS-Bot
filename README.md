@@ -96,6 +96,8 @@ You can rename Chief or change its avatar in **Settings → Team → Bots** with
 
 ### Group chats
 
+For optional parallel batches of independent tasks, see [Group swarm](docs/plans/2026-12-02-group-swarm.md).
+
 Every group chat has an admin that answers your messages by default and delegates to members with `@Name`, keeping multi-bot costs under control. You can also `@` any member directly, or use **+ → Reference a chat** to attach another chat as context.
 
 Select a group in **Settings → Team → Group chats** to set or remove its avatar. Without a photo, the group shows its members’ avatars.
