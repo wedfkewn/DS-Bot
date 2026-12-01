@@ -60,7 +60,7 @@ printf 'Upstream commits to integrate: %s\n' "$(git rev-list --count "HEAD..$ups
 
 if [ "$mode" = --check ]; then
   if git merge-tree --write-tree HEAD "$upstream_sha"; then
-    echo 'Merge preview passed. Run with --apply $release to merge and validate the same release.'
+    printf "Merge preview passed. Run with --apply %s to merge and validate the same release.\n" "$release"
   else
     echo 'Merge preview found conflicts. Review the paths above before applying.' >&2
     exit 1
