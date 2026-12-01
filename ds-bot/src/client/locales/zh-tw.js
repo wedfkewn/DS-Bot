@@ -76,6 +76,18 @@ for (let i = 0; i < HANS.length; i++) CHAR_MAP.set(HANS[i], HANT[i])
 // "撤销" means Undo (復原) in edit history, but Revoke (撤銷) for permissions.
 const DICT_OVERRIDES = {
   Revoke: '撤銷',
+  'Swarm': '蜂群',
+  'Swarm progress': '蜂群進度',
+  '{done} of {total} finished': '已完成 {done}/{total} 項',
+  'Hide finished': '隱藏已結束的任務',
+  'No active workers': '沒有進行中的任務',
+  'Could not refresh swarm status': '無法重新整理蜂群狀態',
+  'Enable dsh-agent-swarm to see batches here.': '啟用 dsh-agent-swarm 後可在這裡查看批次。',
+  'Send /swarm in this group to start a batch.': '在群聊傳送 /swarm 開始一批任務。',
+  'Stop group work': '停止群聊工作',
+  'Queued': '排隊中',
+  'Starting': '啟動中',
+  'Retrying': '重試中',
 }
 
 export function toTraditional(text) {

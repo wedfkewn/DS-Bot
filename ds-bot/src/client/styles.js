@@ -463,6 +463,16 @@ html[data-platform=darwin] .bt-panel [data-window-drag] :is(.bt-ptabs-in,a,butto
 .bt-drawer-body{flex:1;overflow-y:auto;padding:20px 16px 16px;font-size:13px;line-height:18px;display:flex;flex-direction:column;gap:16px}
 .bt-empty{text-align:center;color:var(--bt-ink-3);font-size:13px;line-height:18px;padding:8px 12px}
 .bt-section-title{font-size:12px;color:var(--bt-ink-2);margin-bottom:6px}
+.bt-swarm-panel>summary{cursor:pointer}
+.bt-swarm-content{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.bt-swarm-content>button{align-self:flex-start}
+.bt-swarm-batch{padding:8px;border:1px solid var(--bt-line-2);border-radius:12px}
+.bt-swarm-batch strong,.bt-swarm-workers li>span:first-child{min-width:0;overflow-wrap:anywhere}
+.bt-swarm-batch progress{display:block;width:100%;height:8px;margin:8px 0;accent-color:var(--bt-accent)}
+.bt-swarm-workers{display:flex;flex-direction:column;gap:4px;margin:8px 0 0;padding:0;list-style:none}
+.bt-swarm-workers li{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bt-swarm-workers .bt-tag{flex-shrink:0}
+
 .bt-muted{color:var(--bt-ink-2)}
 .bt-swatches{display:flex;flex-wrap:wrap;gap:6px}
 .bt-swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px var(--bt-line-2)}
