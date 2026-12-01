@@ -1828,6 +1828,7 @@ const updatePrefsFile = () => join(app.getPath('userData'), 'update-prefs.json')
 // translocated macOS installs and Linux debs ask to download the new version. Throwaway runs
 // check only a given feed and never ask.
 function startUpdates() {
+  if (process.platform === 'linux' && process.env.DS_BOT_PACKAGE_MANAGER === 'arch') return undefined
   const feed = process.env.DS_BOT_UPDATE_URL || undefined
   const throwaway = Boolean(process.env.DS_BOT_HOME)
   if (!app.isPackaged || (throwaway && feed === undefined)) return undefined

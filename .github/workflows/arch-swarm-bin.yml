@@ -1,0 +1,81 @@
+name: Arch Linux swarm binary
+
+on:
+  push:
+    branches: [feat/arch-swarm-bin]
+    tags: ['v*-arch.*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Build desktop binary and Arch recipe
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd xvfb
+          npm ci --prefix app --no-audit --no-fund
+          (cd app && node scripts/seed-electron-checksums.mjs && npm run dist -- --linux dir --x64)
+          version="$(node -p "require('./app/package.json').version")"
+          pkgrel=1
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            pkgrel="${GITHUB_REF_NAME##*.}"
+            [[ "$GITHUB_REF_NAME" == "v$version-arch.$pkgrel" ]]
+          fi
+          DS_BOT_REUSE_LINUX_BUILD=1 bash packaging/arch/build.sh "$pkgrel"
+      - name: Check desktop app
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          cd app
+          xvfb-run -a node scripts/check-packed.mjs
+      - name: Build and inspect Arch package
+        run: |
+          docker run --rm -v "$PWD/app/dist-pack/arch:/work" archlinux:base-devel bash -euc '
+            useradd -m builder
+            chown -R builder:builder /work
+            cd /work
+            runuser -u builder -- makepkg --printsrcinfo > .SRCINFO
+            runuser -u builder -- makepkg --nodeps --noconfirm
+            pacman -Qip ./*.pkg.tar.zst
+            pacman -Qlp ./*.pkg.tar.zst | grep -F usr/bin/dsbot
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ds-bot-swarm-arch-x86_64
+          path: |
+            app/dist-pack/arch/*.tar.zst
+            app/dist-pack/arch/PKGBUILD
+            app/dist-pack/arch/.SRCINFO
+            app/dist-pack/arch/SHA256SUMS
+          include-hidden-files: true
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag' && github.repository == 'wedfkewn/DS-Bot'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ds-bot-swarm-arch-x86_64
+          path: dist
+      - name: Publish validated binary assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
+            --title "DS Bot Swarm $GITHUB_REF_NAME for Arch Linux" \
+            --notes 'Install with pacman or use the AUR recipe. The optional swarm plugin is installed separately.' \
+            dist/*.tar.zst dist/PKGBUILD dist/.SRCINFO dist/SHA256SUMS

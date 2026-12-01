@@ -70,7 +70,7 @@ fi
 
 if ! git merge --no-ff --no-commit "$upstream_sha"; then
   git rev-parse --verify MERGE_HEAD >/dev/null
-  for generated in ds-bot/client.js ds-bot/src/shared/release-notes-generated.js; do
+  for generated in ds-bot/client.js ds-bot/office.js ds-bot/link.js ds-bot/src/shared/release-notes-generated.js; do
     if git ls-files --unmerged -- "$generated" | grep -q . && git cat-file -e "$upstream_sha:$generated"; then
       git checkout --theirs -- "$generated"
       git add -- "$generated"
@@ -94,7 +94,7 @@ trap 'echo "Merge is pending. Review git status before committing or aborting." 
   node --import ./test/harness-resolve.mjs --test --test-timeout=120000 --test-force-exit test/scoped-tools-creation.test.js test/group-goal.test.js
   npm run lint
 )
-git add -- ds-bot/client.js ds-bot/src/shared/release-notes-generated.js
+git add -- ds-bot/client.js ds-bot/office.js ds-bot/link.js ds-bot/src/shared/release-notes-generated.js
 git diff --cached --check
 trap - EXIT
 echo 'Validation passed. Review git diff --cached, then complete with git commit --no-edit.'

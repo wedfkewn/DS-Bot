@@ -1,0 +1,26 @@
+# Maintainer: wedfkewn
+pkgname=ds-bot-swarm-bin
+pkgver=@VERSION@
+pkgrel=@RELEASE@
+pkgdesc='DS Bot desktop with optional group swarm integration'
+arch=('x86_64')
+url='https://github.com/wedfkewn/DS-Bot'
+license=('Apache-2.0')
+depends=('alsa-lib' 'at-spi2-core' 'gtk3' 'libcups' 'libdrm' 'libnotify' 'libxss' 'mesa' 'nss' 'xdg-utils')
+provides=('ds-bot')
+conflicts=('ds-bot' 'ds-bot-bin' 'dsbot' 'dsbot-bin')
+options=('!strip' '!debug')
+source=("https://github.com/wedfkewn/DS-Bot/releases/download/v${pkgver}-arch.${pkgrel}/ds-bot-swarm-${pkgver}-${pkgrel}-linux-x86_64.tar.zst")
+sha256sums=('@SHA256@')
+
+package() {
+  install -d "$pkgdir/opt/ds-bot-swarm"
+  cp -a "$srcdir/ds-bot-swarm/." "$pkgdir/opt/ds-bot-swarm/"
+  chmod 4755 "$pkgdir/opt/ds-bot-swarm/chrome-sandbox"
+  install -Dm755 "$srcdir/ds-bot-swarm/scripts/dsbot" "$pkgdir/usr/bin/dsbot"
+  install -Dm644 "$srcdir/ds-bot-swarm/scripts/ds-bot-swarm.desktop" "$pkgdir/usr/share/applications/ds-bot-swarm.desktop"
+  install -Dm644 "$srcdir/ds-bot-swarm/resources/app/assets/icon.png" "$pkgdir/usr/share/pixmaps/ds-bot-swarm.png"
+  install -Dm644 "$srcdir/ds-bot-swarm/scripts/NOTICE" "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
+  install -Dm644 "$srcdir/ds-bot-swarm/scripts/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  rm -rf "$pkgdir/opt/ds-bot-swarm/scripts"
+}

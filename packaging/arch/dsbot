@@ -1,0 +1,3 @@
+#!/bin/sh
+export DS_BOT_PACKAGE_MANAGER=arch
+exec /opt/ds-bot-swarm/dsbot "$@"

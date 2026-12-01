@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DS Bot (Swarm)
+Comment=DeepSeek Harness bot team
+Exec=dsbot
+Icon=ds-bot-swarm
+Terminal=false
+Categories=Utility;
+StartupWMClass=DS Bot
