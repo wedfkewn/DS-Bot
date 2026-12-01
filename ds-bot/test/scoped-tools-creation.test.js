@@ -720,6 +720,38 @@ const assemble = (host, agent, assembly = { tools: [], sections: [] }) => {
   return listener(assembly, { agent, signal: AbortSignal.timeout(60_000) }, async () => assembly)
 }
 
+test('group swarm is served only to the admin and rejects oversized or forked batches', async (t) => {
+  const team = structuredClone(TEAM)
+  team.rooms.r1.sessions = { a: 'ga', b: 'gb' }
+  const host = start(team)
+  t.after(host.stop)
+  await host.call('state', {})
+
+  const swarm = { name: 'agent_swarm' }
+  for (const [id, visible] of [['ga', true], ['gb', false], ['a', false], ['plain-dsh', true]]) {
+    const assembled = await assemble(host, host.agentOf(id), { tools: [swarm], sections: [{ name: 'tool:agent_swarm' }] })
+    assert.equal(assembled.tools.some(tool => tool.name === swarm.name), visible, id)
+    assert.equal(assembled.sections.some(section => section.name === 'tool:agent_swarm'), visible, id)
+  }
+
+  const refused = (id, args) => host.ctx.guards.map(guard => guard({
+    agent: host.agentOf(id), name: swarm.name, arguments: args,
+  })).find(Boolean)
+  const valid = { items: ['A', 'B'], context: 'fresh' }
+  assert.equal(refused('ga', valid), undefined)
+  assert.match(refused('gb', valid), /Only the group admin/)
+  assert.match(refused('r1', valid), /Only the group admin/)
+  assert.match(refused('a', valid), /Only the group admin/)
+  assert.match(refused('ga', { items: ['A'] }), /2 to 8/)
+  assert.match(refused('ga', { items: Array(9).fill('A') }), /2 to 8/)
+  assert.match(refused('ga', { ...valid, context: ' fork ' }), /cannot fork/)
+  assert.equal(refused('plain-dsh', { ...valid, context: 'fork' }), undefined)
+
+  rt.state.rooms.r1.admin = 'b'
+  assert.match(refused('ga', valid), /Only the group admin/)
+  assert.equal(refused('gb', valid), undefined)
+})
+
 test("a group Session the creation path missed is scoped at the step's assemble", async (t) => {
   const host = start()
   t.after(host.stop)
