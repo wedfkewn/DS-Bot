@@ -12,7 +12,7 @@
 
 ## 安装与跟踪插件更新
 
-**Arch 安装包和独立桌面版**：打开 DS-Bot 自己的「设置 → 插件 → 添加插件」，输入 `github:ase-sketch/dsh-agent-swarm#<SHA>`，其中 `<SHA>` 填 [锁定文件](../../scripts/swarm-upstream.rev) 中的完整提交号，然后安装并启用。有源代码时，也可以用下面命令生成完整地址。插件会进入桌面应用自己的 `ds-bot` profile 和数据目录。
+**Arch 安装包和独立桌面版**：打开 DS-Bot 自己的「设置 → 插件 → 添加插件」，输入 `github:ase-sketch/dsh-agent-swarm#<SHA>`，其中 `<SHA>` 填 [锁定文件](../../scripts/swarm-upstream.rev) 第一行的完整提交号，然后安装并启用。有源代码时，也可以用下面命令生成完整地址。插件会进入桌面应用自己的 `ds-bot` profile 和数据目录。
 
 ```sh
 sh scripts/swarm-upstream.sh --install-spec
@@ -24,7 +24,7 @@ sh scripts/swarm-upstream.sh --install-spec
 dsh plugin --profile web add "$(sh scripts/swarm-upstream.sh --install-spec)"
 ```
 
-在仓库根目录运行 `sh scripts/swarm-upstream.sh --check` 比较上游版本。准备升级时，用输出的完整 SHA 执行 `sh scripts/swarm-upstream.sh --pin <SHA>`，再把候选版本安装到测试 profile。
+在仓库根目录运行 `sh scripts/swarm-upstream.sh --check` 比较上游版本。准备升级时，用输出的正式发行标签和完整 SHA 执行 `sh scripts/swarm-upstream.sh --pin <发行标签> <完整SHA>`，再把候选版本安装到测试 profile。
 
 在测试群验证管理员能批量派发两项任务、普通成员无调用权限，以及任务运行时停止群聊回复能取消子代理。若工具接口有变化，调整 DS-Bot 的接入代码，在 `ds-bot/` 目录运行下列检查：
 

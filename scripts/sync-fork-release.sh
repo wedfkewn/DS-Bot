@@ -1,14 +1,11 @@
 #!/bin/sh
 set -eu
 
-case "${1:---check}" in
-  --check|--apply) mode="${1:---check}" ;;
-  *) echo 'Usage: sh scripts/sync-fork-release.sh [--check | --apply] [release-tag]' >&2; exit 2 ;;
+mode="${1:---check}"
+case "$mode:$#" in
+  --check:0|--check:1|--check:2|--apply:3) ;;
+  *) echo 'Usage: sh scripts/sync-fork-release.sh [--check [release-tag] | --apply <release-tag> <full-commit-sha>]' >&2; exit 2 ;;
 esac
-if [ "$#" -gt 2 ]; then
-  echo 'Usage: sh scripts/sync-fork-release.sh [--check | --apply] [release-tag]' >&2
-  exit 2
-fi
 
 cd "$(git rev-parse --show-toplevel)"
 upstream="${DS_BOT_UPSTREAM:-https://github.com/Fei-Craft/DS-Bot.git}"
@@ -24,21 +21,12 @@ if [ "$mode" = --apply ]; then
   fi
 fi
 
-if [ "$#" -eq 2 ]; then
-  release="$2"
+if [ "$#" -ge 2 ]; then
+  release="$(node scripts/official-release.mjs bot "$2")"
 else
-  release_json="$(curl --fail --silent --show-error --max-time 20 https://api.github.com/repos/Fei-Craft/DS-Bot/releases/latest)"
-  release="$(printf '%s' "$release_json" | node -e '
-    const release = JSON.parse(require("node:fs").readFileSync(0, "utf8"))
-    if (!release.tag_name || release.draft || release.prerelease) process.exit(1)
-    process.stdout.write(release.tag_name)
-  ')"
+  release="$(node scripts/official-release.mjs bot)"
 fi
 release_ref="refs/tags/$release"
-if [ -z "$release" ] || ! git check-ref-format "$release_ref"; then
-  echo 'Supply a valid upstream release tag, for example v0.4.3.' >&2
-  exit 2
-fi
 
 if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
   git fetch --unshallow --no-tags "$upstream" "$release_ref"
@@ -46,7 +34,24 @@ else
   git fetch --no-tags "$upstream" "$release_ref"
 fi
 upstream_sha="$(git rev-parse 'FETCH_HEAD^{commit}')"
+if [ "$mode" = --apply ] && [ "$3" != "$upstream_sha" ]; then
+  echo "Release $release now resolves to $upstream_sha. Rerun --check before applying." >&2
+  exit 1
+fi
 printf 'Upstream release %s resolves to %s\n' "$release" "$upstream_sha"
+dshVersionAt() {
+  manifest="$1:app/package.json"
+  if git cat-file -e "$manifest" 2>/dev/null; then
+    git show "$manifest" | node --input-type=commonjs -e '
+      const pkg = JSON.parse(require("node:fs").readFileSync(0, "utf8"))
+      process.stdout.write(pkg.dependencies?.["@deepseek-ai/dsh"] ?? "undeclared")
+    '
+  else
+    printf '%s' 'undeclared'
+  fi
+}
+printf 'Desktop DSH version: %s -> %s\n' "$(dshVersionAt HEAD)" "$(dshVersionAt "$upstream_sha")"
+
 if git merge-base --is-ancestor "$upstream_sha" HEAD; then
   echo "Already contains release $release"
   exit 0
@@ -60,7 +65,7 @@ printf 'Upstream commits to integrate: %s\n' "$(git rev-list --count "HEAD..$ups
 
 if [ "$mode" = --check ]; then
   if git merge-tree --write-tree HEAD "$upstream_sha"; then
-    printf "Merge preview passed. Run with --apply %s to merge and validate the same release.\n" "$release"
+    printf "Merge preview passed. Run with --apply %s %s to merge and validate the same release.\n" "$release" "$upstream_sha"
   else
     echo 'Merge preview found conflicts. Review the paths above before applying.' >&2
     exit 1
@@ -70,7 +75,7 @@ fi
 
 if ! git merge --no-ff --no-commit "$upstream_sha"; then
   git rev-parse --verify MERGE_HEAD >/dev/null
-  for generated in ds-bot/client.js ds-bot/src/shared/release-notes-generated.js; do
+  for generated in ds-bot/client.js ds-bot/office.js ds-bot/link.js ds-bot/src/shared/release-notes-generated.js; do
     if git ls-files --unmerged -- "$generated" | grep -q . && git cat-file -e "$upstream_sha:$generated"; then
       git checkout --theirs -- "$generated"
       git add -- "$generated"
@@ -91,10 +96,10 @@ trap 'echo "Merge is pending. Review git status before committing or aborting." 
   npm run harness
   npm run build
   node scripts/build-client.mjs --check
-  node --import ./test/harness-resolve.mjs --test --test-timeout=120000 --test-force-exit test/scoped-tools-creation.test.js test/group-goal.test.js
+  npm test
   npm run lint
 )
-git add -- ds-bot/client.js ds-bot/src/shared/release-notes-generated.js
+git add -- ds-bot/client.js ds-bot/office.js ds-bot/link.js ds-bot/src/shared/release-notes-generated.js
 git diff --cached --check
 trap - EXIT
 echo 'Validation passed. Review git diff --cached, then complete with git commit --no-edit.'

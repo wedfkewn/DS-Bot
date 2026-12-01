@@ -1,68 +1,72 @@
 #!/bin/sh
 set -eu
 
-usage() {
-  echo 'Usage: sh scripts/swarm-upstream.sh [--check | --install-spec | --pin <full-commit-sha>]' >&2
-  exit 2
-}
-
 mode="${1:---check}"
 case "$mode:$#" in
-  --check:0|--check:1|--install-spec:1|--pin:2) ;;
-  *) usage ;;
+  --check:0|--check:1|--check:2|--install-spec:1|--pin:3) ;;
+  *) echo 'Usage: sh scripts/swarm-upstream.sh [--check [release-tag] | --install-spec | --pin <release-tag> <full-commit-sha>]' >&2; exit 2 ;;
 esac
-
-valid_sha() {
-  printf '%s\n' "$1" | grep -Eq '^[0-9a-f]{40}$'
-}
 
 cd "$(git rev-parse --show-toplevel)"
 lock=scripts/swarm-upstream.rev
-pinned="$(cat "$lock")"
-valid_sha "$pinned" || { echo "Invalid commit in $lock" >&2; exit 1; }
+IFS= read -r pinned < "$lock"
+printf '%s\n' "$pinned" | grep -Eq '^[0-9a-f]{40}$' || { echo "Invalid commit in $lock" >&2; exit 1; }
 
 if [ "$mode" = --install-spec ]; then
   printf 'github:ase-sketch/dsh-agent-swarm#%s\n' "$pinned"
   exit 0
 fi
-if [ "$mode" = --pin ]; then
-  valid_sha "$2" || usage
+
+printf 'Pinned swarm commit: %s\n' "$pinned"
+if [ "$#" -ge 2 ]; then
+  release="$(node scripts/official-release.mjs swarm "$2")"
+else
+  if release="$(node scripts/official-release.mjs swarm)"; then
+    :
+  else
+    result=$?
+    if [ "$result" -eq 3 ]; then
+      echo 'Swarm upgrade blocked. Keeping the existing pin.'
+      exit 0
+    fi
+    exit "$result"
+  fi
 fi
 
 upstream="${DS_BOT_SWARM_UPSTREAM:-https://github.com/ase-sketch/dsh-agent-swarm.git}"
-cache="$(mktemp -d)"
-trap 'rm -rf "$cache"' 0
-git clone --quiet --bare -- "$upstream" "$cache"
-tip="$(git -C "$cache" rev-parse 'HEAD^{commit}')"
-target="$tip"
-if [ "$mode" = --pin ]; then target="$2"; fi
-if ! git -C "$cache" merge-base --is-ancestor "$pinned" "$target" ||
-   ! git -C "$cache" merge-base --is-ancestor "$target" "$tip"; then
-  echo 'Target must include the current pin and belong to the upstream default branch. Review the histories before changing the pin.' >&2
+scratch="$(mktemp -d)"
+trap 'rm -rf "$scratch"' EXIT
+git init --quiet --bare "$scratch"
+git -C "$scratch" fetch --quiet --no-tags "$upstream" "refs/tags/$release"
+target="$(git -C "$scratch" rev-parse 'FETCH_HEAD^{commit}')"
+if [ "$mode" = --pin ] && [ "$3" != "$target" ]; then
+  echo "Release $release now resolves to $target. Rerun --check before pinning." >&2
   exit 1
 fi
-
-printf 'Pinned commit: %s\n' "$pinned"
-git -C "$cache" show --no-patch --format='Upstream default branch: %H%nCommitted: %cI%nSubject: %s' "$tip"
-
-if [ "$target" = "$pinned" ]; then
-  echo 'No changes for the selected commit.'
+printf 'Swarm release: %s (%s)\n' "$release" "$target"
+if [ "$mode" = --check ] && [ "$target" = "$pinned" ]; then
+  echo 'No changes for the selected release.'
   exit 0
 fi
 
-git -C "$cache" show "$target:package.json" | node -e '
+git -C "$scratch" show "$target:package.json" | node --input-type=commonjs -e '
 const pkg = JSON.parse(require("node:fs").readFileSync(0, "utf8"))
 const deps = { ...pkg.devDependencies, ...pkg.dependencies, ...pkg.peerDependencies }
 console.log("Candidate package version:", pkg.version ?? "(unknown)")
 console.log("Candidate DSH tools / subagent:", deps["@deepseek-ai/dsh-tools"] ?? "(undeclared)", "/", deps["@deepseek-ai/dsh-subagent"] ?? "(undeclared)")
 '
-git -C "$cache" log --format='%h %cI %s' "$pinned..$target"
-git -C "$cache" diff --stat "$pinned" "$target"
+if git -C "$scratch" cat-file -e "$pinned^{commit}" 2>/dev/null; then
+  git -C "$scratch" log --format='%h %cI %s' "$pinned..$target"
+  git -C "$scratch" diff --stat "$pinned" "$target"
+else
+  echo 'The former pin is outside the selected tag history. Review the comparison before switching.'
+fi
 printf 'Compare: https://github.com/ase-sketch/dsh-agent-swarm/compare/%s...%s\n' "$pinned" "$target"
 
 if [ "$mode" = --pin ]; then
-  printf '%s\n' "$target" > "$lock"
-  echo "Updated $lock. Validate against DS-Bot before committing."
+  printf '%s\n%s\n' "$target" "$release" > "$scratch/pin"
+  install -m 644 "$scratch/pin" "$lock"
+  echo "Updated $lock. Validate the candidate in a test profile before committing."
 else
-  printf 'Review, then select this candidate with: sh scripts/swarm-upstream.sh --pin %s\n' "$target"
+  printf 'To select this candidate: sh scripts/swarm-upstream.sh --pin %s %s\n' "$release" "$target"
 fi
