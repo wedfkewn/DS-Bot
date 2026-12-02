@@ -1,6 +1,18 @@
 // Japanese (ja) localization for DS Bot client and DSH settings namespaces.
 
 export const JA = {
+  'Swarm': 'スウォーム',
+  'Swarm progress': 'スウォームの進捗',
+  '{done} of {total} finished': '{total} 件中 {done} 件が終了',
+  'Hide finished': '終了したタスクを非表示',
+  'No active workers': '進行中のタスクはありません',
+  'Could not refresh swarm status': 'スウォームの状態を更新できませんでした',
+  'Enable dsh-agent-swarm to see batches here.': 'dsh-agent-swarm を有効にすると、ここにバッチが表示されます。',
+  'Send /swarm in this group to start a batch.': 'このグループで /swarm を送信してバッチを開始します。',
+  'Stop group work': 'グループの作業を停止',
+  'Queued': '待機中',
+  'Starting': '起動中',
+  'Retrying': '再試行中',
   'Enter while running': '実行中の Enter',
   'Queue': 'キュー',
   'Steer': '割り込み',

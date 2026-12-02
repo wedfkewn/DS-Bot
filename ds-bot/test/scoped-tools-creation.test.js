@@ -723,6 +723,38 @@ const assemble = (host, agent, assembly = { tools: [], sections: [] }) => {
   return listener(assembly, { agent, signal: AbortSignal.timeout(60_000) }, async () => assembly)
 }
 
+test('group swarm is served only to the admin and rejects oversized or forked batches', async (t) => {
+  const team = structuredClone(TEAM)
+  team.rooms.r1.sessions = { a: 'ga', b: 'gb' }
+  const host = start(team)
+  t.after(host.stop)
+  await host.call('state', {})
+
+  const swarm = { name: 'agent_swarm' }
+  for (const [id, visible] of [['ga', true], ['gb', false], ['a', false], ['plain-dsh', true]]) {
+    const assembled = await assemble(host, host.agentOf(id), { tools: [swarm], sections: [{ name: 'tool:agent_swarm' }] })
+    assert.equal(assembled.tools.some(tool => tool.name === swarm.name), visible, id)
+    assert.equal(assembled.sections.some(section => section.name === 'tool:agent_swarm'), visible, id)
+  }
+
+  const refused = (id, args) => host.ctx.guards.map(guard => guard({
+    agent: host.agentOf(id), name: swarm.name, arguments: args,
+  })).find(Boolean)
+  const valid = { items: ['A', 'B'], context: 'fresh' }
+  assert.equal(refused('ga', valid), undefined)
+  assert.match(refused('gb', valid), /Only the group admin/)
+  assert.match(refused('r1', valid), /Only the group admin/)
+  assert.match(refused('a', valid), /Only the group admin/)
+  assert.match(refused('ga', { items: ['A'] }), /2 to 8/)
+  assert.match(refused('ga', { items: Array(9).fill('A') }), /2 to 8/)
+  assert.match(refused('ga', { ...valid, context: ' fork ' }), /cannot fork/)
+  assert.equal(refused('plain-dsh', { ...valid, context: 'fork' }), undefined)
+
+  rt.state.rooms.r1.admin = 'b'
+  assert.match(refused('ga', valid), /Only the group admin/)
+  assert.equal(refused('gb', valid), undefined)
+})
+
 test("a group Session the creation path missed is scoped at the step's assemble", async (t) => {
   const host = start()
   t.after(host.stop)
@@ -1487,4 +1519,30 @@ test('real DSH ToolsService + ReactLoopAgent contract: mail_* unmount/restore wi
   schemaReads = 0
   rt.reapplyToolMasks()
   assert.equal(schemaReads, 0, 'fast path must not read ctx.tools.schemas when no connector is off')
+})
+
+test('a stale or foreign swarm stop does not interrupt group work or park its goal', async (t) => {
+  const team = structuredClone(TEAM)
+  team.rooms.r1.sessions = { a: 'group-chief' }
+  const batches = new Map([
+    ['old', { sessionId: 'group-chief', status: 'completed' }],
+    ['foreign', { sessionId: 'other-group', status: 'running' }],
+    ['current', { sessionId: 'group-chief', status: 'running' }],
+  ])
+  const host = start(team, { swarmRemote: { getRegistry: () => ({ getBatch: id => batches.get(id) }) } })
+  t.after(host.stop)
+  await host.call('state', {})
+  const stopped = []
+  const parked = []
+  rt.roomActive = () => true
+  rt.stopRoomRound = (id) => { stopped.push(id); return true }
+  rt.goalUserStopped = id => parked.push(id)
+  for (const swarmBatchId of ['old', 'foreign', 'missing']) {
+    assert.equal((await host.call('stop-room-work', { roomId: 'r1', swarmBatchId })).value, false)
+  }
+  assert.deepEqual(stopped, [])
+  assert.deepEqual(parked, [])
+  assert.equal((await host.call('stop-room-work', { roomId: 'r1', swarmBatchId: 'current' })).value, true)
+  assert.deepEqual(stopped, ['r1'])
+  assert.ok(parked.includes('r1'))
 })

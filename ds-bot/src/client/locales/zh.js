@@ -3306,5 +3306,17 @@ const HOST_ZH = {
   'Saved but currently unavailable': '已保存但当前不可用',
   'Currently unavailable': '当前不可用',
   'Settings changed elsewhere. Discard your changes and try again.': '设置已在别处更改。请放弃当前修改后重试。',
+  'Swarm': '蜂群',
+  'Swarm progress': '蜂群进度',
+  '{done} of {total} finished': '已结束 {done}/{total} 项',
+  'Hide finished': '隐藏已结束任务',
+  'No active workers': '没有进行中的任务',
+  'Could not refresh swarm status': '无法刷新蜂群状态',
+  'Enable dsh-agent-swarm to see batches here.': '启用 dsh-agent-swarm 后可在这里查看批次。',
+  'Send /swarm in this group to start a batch.': '在群聊发送 /swarm 开始一批任务。',
+  'Stop group work': '停止群聊工作',
+  'Queued': '排队中',
+  'Starting': '启动中',
+  'Retrying': '重试中',
 }
 Object.assign(ZH, HOST_ZH)

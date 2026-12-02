@@ -1,6 +1,18 @@
 // Korean (ko) localization for DS Bot client and DSH settings namespaces.
 
 export const KO = {
+  'Swarm': '스웜',
+  'Swarm progress': '스웜 진행률',
+  '{done} of {total} finished': '{total}개 중 {done}개 종료',
+  'Hide finished': '종료된 작업 숨기기',
+  'No active workers': '진행 중인 작업이 없습니다',
+  'Could not refresh swarm status': '스웜 상태를 새로 고칠 수 없습니다',
+  'Enable dsh-agent-swarm to see batches here.': 'dsh-agent-swarm을 활성화하면 여기에 배치가 표시됩니다.',
+  'Send /swarm in this group to start a batch.': '이 그룹에서 /swarm을 보내 배치를 시작하세요.',
+  'Stop group work': '그룹 작업 중지',
+  'Queued': '대기 중',
+  'Starting': '시작 중',
+  'Retrying': '다시 시도 중',
   'Enter while running': '실행 중 Enter',
   'Queue': '대기열',
   'Steer': '즉시 개입',

@@ -1,6 +1,18 @@
 // German (de) localization for DS Bot client and DSH settings namespaces.
 
 export const DE = {
+  'Swarm': 'Schwarm',
+  'Swarm progress': 'Schwarmfortschritt',
+  '{done} of {total} finished': '{done} von {total} beendet',
+  'Hide finished': 'Beendete Aufgaben ausblenden',
+  'No active workers': 'Keine aktiven Aufgaben',
+  'Could not refresh swarm status': 'Schwarmstatus konnte nicht aktualisiert werden',
+  'Enable dsh-agent-swarm to see batches here.': 'Aktiviere dsh-agent-swarm, um Durchläufe hier zu sehen.',
+  'Send /swarm in this group to start a batch.': 'Sende /swarm in dieser Gruppe, um einen Durchlauf zu starten.',
+  'Stop group work': 'Gruppenarbeit stoppen',
+  'Queued': 'In der Warteschlange',
+  'Starting': 'Wird gestartet',
+  'Retrying': 'Erneuter Versuch',
   'Enter while running': 'Enter während der Ausführung',
   'Queue': 'Warteschlange',
   'Steer': 'Eingreifen',

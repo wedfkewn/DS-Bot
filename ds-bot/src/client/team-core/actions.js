@@ -377,7 +377,8 @@ export function teamActions({ call, after, partFor, roster, ui, live, cards, hel
     computerShot: attachmentId => call('computer-shot', { attachmentId }),
     computerUserActive: idleSeconds => call('computer-user-active', { idleSeconds }),
     stopMemberWork: (roomId, botId) => after(call('stop-member-work', { roomId, botId })),
-    stopRoomWork: roomId => after(call('stop-room-work', { roomId })),
+    roomSwarm: roomId => call('room-swarm', { roomId }),
+    stopRoomWork: (roomId, swarmBatchId) => after(call('stop-room-work', { roomId, ...(swarmBatchId === undefined ? {} : { swarmBatchId }) })),
     goalDraft: (roomId, text) => after(call('goal-draft', { roomId, text })),
     goalControl: (roomId, goalId, action, stopWork) => after(call('goal-control', { roomId, goalId, action, ...(stopWork ? { stopWork: true } : {}) })),
     // The group task board: the user's note is kept on the task and posted to the
