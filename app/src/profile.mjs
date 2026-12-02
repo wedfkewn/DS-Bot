@@ -5,8 +5,8 @@ import { initProfile, loadProfileDirectory, readProfileManifest, resolveProfileD
 
 export const PROFILE = 'ds-bot'
 // DSH's shared core, DS Bot's own pure-engine layer (../engine, serving ../ui/dist without
-// any DSH Web front-end rows), voice input, then the Bot team. User-installed bundles follow.
-export const BUNDLES = ['@deepseek-ai/dsh-base', 'dsbot-engine', '@deepseek-ai/dsh-experimental-voice-input-bundle', 'ds-bot']
+// any DSH Web front-end rows), voice input, and the Bot team with its swarm bundle.
+export const BUNDLES = ['@deepseek-ai/dsh-base', 'dsbot-engine', '@deepseek-ai/dsh-experimental-voice-input-bundle', 'ds-bot', 'dsh-agent-swarm']
 // The first-run check reads a copy of the team's chats without the Bot team running on them.
 // DSH reads a log the same way whatever the profile mounts.
 export const CHECK_PROFILE = 'import-check'

@@ -7,6 +7,10 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 Third-party code in this repository
 ==============================================================================
 
+dsh-agent-swarm (https://github.com/ase-sketch/dsh-agent-swarm)
+MIT License, Copyright (c) 2026 ase-sketch
+The vendored npm package includes its LICENSE and THIRD-PARTY-NOTICES.md.
+
 Android document previews use these MIT-licensed dependencies:
   - fflate — https://github.com/101arrowz/fflate, Copyright (c) 2026 Arjun Barrett
   - htmlparser2 — https://github.com/fb55/htmlparser2, Copyright 2010, 2011 Chris Winberry

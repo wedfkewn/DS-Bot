@@ -41,7 +41,7 @@ describe('the app profile', () => {
       'webserver', 'connection', 'engine-index', 'workspace', 'workspace-changes',
       'session-controller', 'cordis-host-runner', 'cordis-inspect-providers',
       'session-stats', 'session-turn-outline', 'agent-preset-registry',
-      'preset-standard', 'preset-ptc', 'preset-minimal', 'preset-cordis', 'bot',
+      'preset-standard', 'preset-ptc', 'preset-minimal', 'preset-cordis', 'bot', 'agent-swarm',
     ]) assert.ok(on.has(id), `${id} is mounted`)
     const leaked = rows(entries)
       .filter((entry) => entry.disabled !== true && DSH_WEB_FRONT_END.test(entry.name ?? ''))
@@ -64,7 +64,9 @@ describe('claimBundles', () => {
   test('puts the app bundles first, keeps the user bundles and drops the retired ones (including dsh-web-app)', () => {
     write(['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', LEGACY_ENGINE, 'ds-bot', 'a-plugin'])
     claimBundles(dir)
-    assert.deepEqual(read().dsh.profile.bundles, [...BUNDLES, 'a-plugin'])
+    const { bundles } = read().dsh.profile
+    assert.deepEqual(bundles, [...BUNDLES, 'a-plugin'])
+    assert.ok(bundles.includes('dsh-agent-swarm'))
     assert.deepEqual(read().dependencies, { 'a-plugin': '1.0.0' })
   })
 

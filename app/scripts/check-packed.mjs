@@ -169,6 +169,16 @@ function checkSharp(app) {
   `, 30_000)
 }
 
+function checkSwarm(app) {
+  runInHost(app, 'swarm bundle', `
+    const manifest = appRequire('dsh-agent-swarm/package.json')
+    assert.ok(manifest.dsh?.bundle?.patch)
+    assert.equal(typeof appRequire('dsh-agent-swarm').apply, 'function')
+    appRequire.resolve('dsh-agent-swarm/cordis.patch.yml')
+    console.log('check-packed: swarm bundle and plugin entry are present')
+  `, 30_000)
+}
+
 // A zip archive of stored (uncompressed) files.
 function zip(files) {
   const records = []
@@ -607,6 +617,7 @@ try {
   const packedApp = outsideCheckout(resolve(executable))
   checkAsarCopy(packedApp)
   checkSharp(packedApp)
+  checkSwarm(packedApp)
   checkOffice(packedApp)
   checkPlaywright(packedApp)
   if (process.platform === 'win32') checkComputerUse(packedApp)

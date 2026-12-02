@@ -2,13 +2,13 @@
 set -eu
 
 usage() {
-  echo 'Usage: sh scripts/swarm-upstream.sh [--check | --install-spec | --pin <full-commit-sha>]' >&2
+  echo 'Usage: sh scripts/swarm-upstream.sh [--check | --install-spec | --pin <full-commit-sha> | --pack]' >&2
   exit 2
 }
 
 mode="${1:---check}"
 case "$mode:$#" in
-  --check:0|--check:1|--install-spec:1|--pin:2) ;;
+  --check:0|--check:1|--install-spec:1|--pin:2|--pack:1) ;;
   *) usage ;;
 esac
 
@@ -33,6 +33,24 @@ upstream="${DS_BOT_SWARM_UPSTREAM:-https://github.com/ase-sketch/dsh-agent-swarm
 cache="$(mktemp -d)"
 trap 'rm -rf "$cache"' 0
 git clone --quiet --bare -- "$upstream" "$cache"
+if [ "$mode" = --pack ]; then
+  root="$PWD"
+  spec="vendor/dsh-agent-swarm-$pinned.tgz"
+  mkdir "$cache/source"
+  git --git-dir="$cache" archive --output="$cache/source.tar" "$pinned"
+  tar -xf "$cache/source.tar" -C "$cache/source"
+  (
+    cd "$cache/source"
+    pnpm install --frozen-lockfile
+    pnpm run build
+    archive="$(npm pack --ignore-scripts --silent)"
+    mv "$archive" "$root/app/$spec"
+  )
+  npm pkg set --prefix app "dependencies.dsh-agent-swarm=file:$spec"
+  npm install --prefix app --package-lock-only --ignore-scripts --no-audit --no-fund
+  exit 0
+fi
+
 tip="$(git -C "$cache" rev-parse 'HEAD^{commit}')"
 target="$tip"
 if [ "$mode" = --pin ]; then target="$2"; fi
